@@ -6,7 +6,9 @@ CREATE TABLE OdaTipi (
     oda_tipi_id INT AUTO_INCREMENT PRIMARY KEY ,
     tip_ad VARCHAR(50) NOT NULL, 
     gecelik_fiyat DECIMAL(10,2) NOT NULL, 
-    kapasite INT NOT NULL );
+    kapasite INT NOT NULL,
+    CHECK (gecelik_fiyat>0.0),
+    CHECK (kapasite>0);
 
 CREATE TABLE oda (
     oda_id int AUTO_INCREMENT primary key,
@@ -14,6 +16,7 @@ CREATE TABLE oda (
     kat int NOT NULL,
     tip_id INT NOT NULL,
     durum ENUM('bos','dolu','temizlikte','bakimda') NOT NULL default 'bos',
+    CHECK(kat>=0),
     FOREIGN KEY(tip_id) REFERENCES odatipi(oda_tipi_id) );
 
 CREATE TABLE SezonFiyati(
@@ -21,8 +24,9 @@ CREATE TABLE SezonFiyati(
     oda_tipi_id INT NOT NULL,
     baslangic_tarihi DATE NOT NULL,
     bitis_tarihi DATE NOT NULL,
-    gecelik_ucret DECIMAL(10,2) NOT NULL CHECK(gecelik_ucret>0.0),
-    CHECK(bitis_tarihi>=bitis_tarihi),
+    gecelik_ucret DECIMAL(10,2) NOT NULL,
+    CHECK(gecelik_ucret>0.0),
+    CHECK(bitis_tarihi>=baslangic_tarihi),
     FOREIGN KEY (oda_tipi_id) REFERENCES odatipi(oda_tipi_id));
 
 CREATE TABLE misafir (
@@ -64,8 +68,10 @@ CREATE TABLE rezervasyon(
     misafir_id int NOT NULL,
     giris_tarihi date NOT NULL,
     cikis_tarihi date NOT NULL,
+    kisi_sayisi INT NOT NULL DEFAULT 1,
     durum ENUM('beklemede','onayli','iptal','tamamlandi') NOT NULL default 'beklemede',
-    CHECK(cikis_tarihi>cikis_tarihi),
+    CHECK(cikis_tarihi>giris_tarihi),
+    CHECK(kisi_sayisi>0),
     FOREIGN KEY(misafir_id)
     REFERENCES misafir(misafir_id),
     FOREIGN KEY(oda_id)
@@ -77,22 +83,26 @@ CREATE TABLE Konaklama (
   gercek_giris DATETIME NOT NULL,
   gercek_cikis DATETIME,
   giris_personel_id INT NOT NULL,
-  cikis_personel_id INT
+  cikis_personel_id INT,
+  CHECK (gercek_cikis IS NULL OR gercek_cikis>gercek_giris),
 );
 
 CREATE TABLE Ekhizmet (
     hizmet_id int AUTO_INCREMENT primary key,
     ad VARCHAR(50) NOT NULL,
-    birim_fiyat decimal(10,2) NOT NULL );
+    birim_fiyat decimal(10,2) NOT NULL,
+    CHECK (birim_fiyat>=0.0);
 
 CREATE TABLE KonaklamaHizmeti (
   kayit_id INT AUTO_INCREMENT PRIMARY KEY,
   konaklama_id INT NOT NULL,
   hizmet_id INT NOT NULL,
-  adet INT NOT NULL
-  CHECK(adet>0),
+  adet INT NOT NULL,
   birim_fiyat DECIMAL(10,2) NOT NULL,
+  CHECK(birim_fiyat>=0.0),
   tarih DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CHECK(adet>0),
+  CHECK(birim_fiyat>=0.0),
   FOREIGN KEY(konaklama_id) REFERENCES konaklama(konaklama_id),
   FOREIGN KEY(hizmet_id) REFERENCES ekhizmet(hizmet_id)
  );
@@ -100,9 +110,10 @@ CREATE TABLE KonaklamaHizmeti (
 CREATE TABLE odeme(
     odeme_id INT AUTO_INCREMENT PRIMARY KEY,
     konaklama_id int NOT NULL,
-    tutar decimal(10,2) NOT NULL CHECK(tutar>0),
+    tutar decimal(10,2) NOT NULL,
     odeme_tarihi date NOT NULL,
     odeme_turu ENUM('nakit','kart') NOT NULL,
+    CHECK(tutar>0),
     FOREIGN KEY(konaklama_id) 
     REFERENCES konaklama(konaklama_id) );
 
