@@ -1,7 +1,4 @@
-use otel_db;
-drop procedure if exists sp_rezervasyon_olustur;
-delimiter $$
-create procedure sp_rezervasyon_olustur( in p_misafir_id int , in p_personel_id int , in p_oda_id int , in p_giris date , in p_cıkıs date )
+﻿CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_rezervasyon_olustur`( in p_misafir_id int , in p_personel_id int , in p_oda_id int , in p_giris date , in p_cikis date )
 begin 
 declare v_fiyat decimal(10,2);
 declare v_rez_id int;
@@ -12,7 +9,7 @@ begin
 end;
 if p_cikis <= p_giris then
 signal sqlstate '45000'
-set message_text= 'cikis tarihi giris tarihinden önce olamaz';
+set message_text= 'cikis tarihi giris tarihinden ├Ânce olamaz';
 end if;
 select ot.gecelik_fiyat
 into v_fiyat
@@ -31,10 +28,4 @@ insert into rezervasyon_oda( rezervasyon_id, oda_id, uygulanan_fiyat)
 values(v_rez_id, p_oda_id, v_fiyat);
 commit;
 select v_rez_id as rezervasyon_id;
-end $$ 
-delimiter ;
-
-
-
-
-
+END;

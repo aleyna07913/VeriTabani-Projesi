@@ -1,7 +1,4 @@
-use otel_db;
-drop procedure if exists sp_odeme_al;
-delimiter $$
-create procedure sp_odeme_al(in p_rezervasyon_id int, in p_odeme_yontemi varchar(30) )
+﻿CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_odeme_al`(in p_rezervasyon_id int, in p_odeme_yontemi varchar(30) )
 begin
 declare v_giris date;
 declare v_cikis date;
@@ -23,7 +20,7 @@ signal sqlstate '45000' set message_text='rezervasyon bulunamadi';
 end if;
 set v_gece= datediff(v_cikis, v_giris);
 if v_gece<= 0 then 
-signal sqlstate '45000' set message_text= 'gecerli bir konaklama süresi bulunamadi';
+signal sqlstate '45000' set message_text= 'gecerli bir konaklama s├╝resi bulunamadi';
 end if;
 select coalesce(sum(ro.uygulanan_fiyat), 0.00)* v_gece
 into v_oda_tutari
@@ -31,7 +28,7 @@ from rezervasyon_oda ro
 where ro.rezervasyon_id = p_rezervasyon_id;
 select coalesce(sum(hk.adet*hk.birim_fiyat), 0.00)
 into v_hizmet_tutari
-from hizmet_kullanım hk
+from hizmet_kullan─▒m hk
 where hk.rezervasyon_id= v_rezervasyon_id;
 set v_toplam_tutar = v=oda_tutari + v_hizmet_tutari;
 start transaction;
@@ -42,5 +39,4 @@ select v_gece as gece_sayisi,
 v_oda_tutari as oda_tutari,
 v_hizmet_tutari as hizmet_tutari,
 v_toplam_tutar as toplam_tutar;
-end$$
-delimiter ;
+END;
