@@ -9,7 +9,7 @@ begin
 end;
 if p_cikis <= p_giris then
 signal sqlstate '45000'
-set message_text= 'cikis tarihi giris tarihinden ├Ânce olamaz';
+set message_text= 'cikis tarihi giris tarihinden önce olamaz';
 end if;
 select ot.gecelik_fiyat
 into v_fiyat
@@ -29,3 +29,4 @@ values(v_rez_id, p_oda_id, v_fiyat);
 commit;
 select v_rez_id as rezervasyon_id;
 END;
+
